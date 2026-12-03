@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4th Grade Spelling Practice</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-color: #f0fdf4;
+            --card-bg: #ffffff;
+            --text-color: #1f2937;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 1rem;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 460px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #15803d;
+            margin-bottom: 0.5rem;
+            font-size: 1.5rem;
+        }
+
+        .subtitle {
+            color: #4b5563;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            text-align: left;
+        }
+
+        select, input[type="text"] {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #d1d5db;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            box-sizing: border-box;
+            outline: none;
+            margin-bottom: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        select:focus, input[type="text"]:focus {
+            border-color: var(--primary);
+        }
+
+        .game-area { display: none; }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            background-color: #f3f4f6;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1rem;
+            font-size: 0.95rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+            transition: background-color 0.2s;
+        }
+
+        button:hover { background-color: var(--primary-hover); }
+
+        .btn-secondary { background-color: #4b5563; }
+        .btn-secondary:hover { background-color: #374151; }
+
+        .speaker-btn { background-color: #10b981; }
+        .speaker-btn:hover { background-color: #059669; }
+        
+        .sentence-btn { background-color: #0284c7; }
+        .sentence-btn:hover { background-color: #0369a1; }
+
+        #feedback {
+            margin-top: 1rem;
+            font-weight: bold;
+            min-height: 1.5rem;
+        }
+
+        .correct { color: #16a34a; }
+        .incorrect { color: #dc2626; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🐝 Spelling Bee Practice</h1>
+    <div class="subtitle">4th Grade Master Spelling List</div>
+
+    <div id="setup-screen">
+        <label for="voiceSelect">Select Voice:</label>
+        <select id="voiceSelect"></select>
+
+        <label for="weekSelect">Choose a Week:</label>
+        <select id="weekSelect"></select>
+        
+        <button onclick="startQuiz()">Start Practice</button>
+    </div>
+
+    <div id="quiz-screen" class="game-area">
+        <div class="stats">
+            <span id="week-badge">Week 1</span>
+            <span id="progress-text">Word 1 of 20</span>
+            <span id="score-text">Score: 0</span>
+        </div>
+
+        <div class="button-group">
+            <button class="speaker-btn" onclick="speakAudio(currentWord)">🔊 Word</button>
+            <button class="sentence-btn" onclick="speakSentence()">📝 Sentence</button>
+        </div>
+
+        <div>
+            <input type="text" id="userAnswer" placeholder="Type your spelling here..." autocomplete="off" autocapitalize="off" spellcheck="false">
+        </div>
+
+        <button onclick="submitAnswer()" style="margin-bottom: 0.5rem;">Submit Answer</button>
+        <button class="btn-secondary" onclick="skipWord()">Skip / Reveal</button>
+
+        <div id="feedback"></div>
+    </div>
+</div>
+
+<script>
+    // Complete Spelling Data (Weeks 1-16 and Weeks 25-32)
+    const spellingData = {
+        1: ["high", "every", "near", "said", "does", "between", "own", "below", "country", "school", "light", "thought", "bright", "rough", "few", "always", "beginning", "while", "along", "close"],
+        2: ["father", "except", "head", "under", "different", "example", "those", "group", "straight", "something", "important", "until", "children", "began", "white", "night", "carrying", "without", "second"],
+        3: ["once", "hear", "idea", "enough", "watch", "almost", "real", "sometimes", "mountain", "young", "talk", "being", "leave", "family", "it's", "music", "color", "question", "horse", "problem"],
+        4: ["usually", "didn't", "friends", "heard", "order", "door", "sure", "become", "muffin", "pumpkin", "apron", "poison", "landform", "across", "during", "however", "dental", "habitat", "camouflage", "hibernate"],
+        5: ["hour", "black", "happened", "whole", "measure", "remember", "early", "neighbor", "reached", "vocal", "listen", "piece", "heaven", "oxen", "knew", "careful", "problem", "music", "questions", "complete"],
+        6: ["loose", "several", "all right", "himself", "toward", "fragile", "mobile", "evil", "depend", "natural", "border", "desert", "certain", "fountain", "bargain", "orphan", "piece", "become", "remember", "measure"],
+        7: ["lose", "morning", "passed", "vowel", "true", "hundred", "thousand", "again", "pattern", "address", "fatal", "oval", "royal", "chapel", "climate", "eight", "inverse", "population", "county"],
+        8: ["table", "north", "slowly", "money", "farther", "pulled", "draw", "voice", "seen", "during", "better", "whole", "notice", "ground", "dessert", "ankle", "knuckle", "scissors", "trample", "explain"],
+        9: ["cold", "cried", "ninth", "south", "surprise", "rim", "sure", "pure", "care", "ground", "town", "unit", "figure", "field", "travel", "upon", "can't", "sphere", "square", "circle"],
+        10: ["would", "teacher", "richer", "catcher", "Wednesday", "lightning", "happier", "easier", "heavier", "noisy", "perhaps", "forty", "center", "middle", "ready", "dance", "subject", "return", "region", "direction"],
+        11: ["done", "English", "road", "half", "finally", "fifth", "instead", "aunt", "expect", "wait", "usher", "washer", "crusher", "believe", "balanced", "compete", "thought", "favorite", "balloon", "possible"],
+        12: ["correct", "quickly", "person", "became", "shown", "minutes", "strong", "verb", "stairs", "peace", "mixture", "moisture", "herbivore", "carnivore", "omnivore", "receive", "simple", "picked", "paint", "cause"],
+        13: ["front", "feel", "fact", "inches", "street", "decided", "contain", "course", "surface", "produce", "pioneer", "migrate", "pressure", "sincerely", "treasure", "exercise", "blue", "train", "window", "heart"],
+        14: ["building", "ocean", "class", "note", "nothing", "doesn't", "carefully", "scientist", "inside", "wheels", "false", "determine", "pleasure", "distance", "difference", "sum", "total", "product", "quotient", "answer"],
+        15: ["stay", "green", "known", "island", "weak", "decide", "machine", "base", "ago", "stood", "banquet", "blanket", "gadget", "February", "poet", "strike", "exclude", "include", "summer", "forest"],
+        16: ["plane", "system", "behind", "beginning", "round", "boast", "force", "brought", "understand", "credit", "hermit", "summit", "vomit", "habit", "electric", "probably", "winter", "main", "written", "length"],
+        25: ["window", "distance", "heart", "no one", "problem", "tardy", "taxes", "prairie", "barrel", "array", "line", "segment", "point", "pairs", "ordered", "coordinate", "axis", "ray", "graph", "degree"],
+        26: ["main", "winter", "weight", "written", "kept", "berry", "perish", "describe", "principle", "responsibility", "election", "represent", "whether", "shall", "held", "describe", "definitely", "drive", "speak", "solve"],
+        27: ["present", "store", "ledge", "cannot", "appear", "within", "learning", "angle", "obtuse", "acute", "right", "vertex", "congruent", "similar", "either", "chief", "factors", "result", "jumped", "everything"],
+        28: ["record", "discovered", "beside", "breathe", "clearing", "career", "sincerely", "translation", "rotation", "reflection", "metric", "symmetry", "already", "instead", "spring", "nation", "century", "decade", "calendar"],
+        29: ["paragraph", "raised", "plural", "singular", "month", "purchase", "computer", "iron", "district", "executive", "judicial", "legislative", "branch", "jury", "court", "type", "themselves", "quite", "everyone", "laugh"],
+        30: ["represent", "mature", "built", "broken", "although", "pounds", "possible", "moment", "earn", "reward", "quilt", "count", "consonant", "someone", "natural", "rolled", "fraction", "Africa", "bottom", "poor"],
+        31: ["cross", "speak", "appear", "metal", "son", "either", "moody", "raccoon", "jewel", "guarantee", "temperature", "fight", "exactly", "remain", "couldn't", "ounce", "pound", "millimeter", "centimeter", "kilometer"],
+        32: ["factors", "multiples", "result", "jumped", "bookcase", "cookout", "footprint", "woodland", "mistook", "mistake", "area", "perimeter", "miniature", "irregular", "equilateral", "isosceles", "scalene", "triangle", "protractor", "degree"]
+    };
+
+    // Context Sentences Dictionary
+    const sentences = {
+        // Weeks 1-8
+        "high": "The bird flew high in the sky.", "every": "I brush my teeth every day.", "near": "The park is near our house.", "said": "She said it was time to go.", "does": "How does this machine work?", "between": "I sat between my two best friends.", "own": "I clean my own room.", "below": "The submarine dove below the surface.", "country": "We live in a beautiful country.", "school": "It is time to go to school.", "light": "Please turn on the light.", "thought": "I thought it was going to rain.", "bright": "The sun is very bright today.", "rough": "The tree bark feels rough.", "few": "I only have a few dollars left.", "always": "Always look both ways before crossing.", "beginning": "That was just the beginning of the story.", "while": "We waited a long while.", "along": "Sing along with the music.", "close": "Please close the front door.",
+        "father": "My father taught me how to ride a bike.", "except": "Everyone went except me.", "head": "Wear a hat on your head.", "under": "The monster is under the bed.", "different": "These two apples look different.", "example": "Can you give me an example?", "those": "Put those boxes over there.", "group": "A group of kids played soccer.", "straight": "Draw a straight line.", "something": "I need something to drink.", "important": "It is important to study.", "until": "We will wait until dark.", "children": "The children laughed loudly.", "began": "It began to snow.", "white": "The clouds are fluffy and white.", "night": "The stars come out at night.", "carrying": "He is carrying a heavy backpack.", "without": "I like my sandwich without mustard.", "second": "Wait just one second.",
+        "once": "I visited that museum once.", "hear": "Did you hear that loud noise?", "idea": "That is a brilliant idea.", "enough": "We have enough pizza for everyone.", "watch": "Let's watch a movie tonight.", "almost": "We are almost at the finish line.", "real": "Is that a real diamond?", "sometimes": "Sometimes I like to read in bed.", "mountain": "They climbed the steep mountain.", "young": "The young puppy was very playful.", "talk": "We need to talk about your grades.", "being": "Thank you for being so helpful.", "leave": "Don't leave your jacket at the park.", "family": "My family is going on vacation.", "it's": "It's going to be a great day.", "music": "I love listening to upbeat music.", "color": "Blue is my favorite color.", "question": "Raise your hand to ask a question.", "horse": "She learned how to ride a horse.", "problem": "That math problem was difficult.",
+        "usually": "I usually eat cereal for breakfast.", "didn't": "I didn't know the answer.", "friends": "My friends and I built a fort.", "heard": "I heard a dog barking.", "order": "What did you order for lunch?", "door": "Knock on the door before entering.", "sure": "Are you sure you want to go?", "become": "A caterpillar will become a butterfly.", "muffin": "I baked a blueberry muffin.", "pumpkin": "We carved a spooky pumpkin.", "apron": "The chef wore a white apron.", "poison": "Don't touch that poison ivy.", "landform": "A valley is a type of landform.", "across": "Look both ways before walking across the street.", "during": "No talking during the movie.", "however": "I want to go, however, I have homework.", "dental": "I have a dental checkup tomorrow.", "habitat": "The jungle is a monkey's habitat.", "camouflage": "The lizard uses camouflage to hide.", "hibernate": "Bears hibernate in the winter.",
+        "hour": "The game lasted for one hour.", "black": "The black cat crossed the road.", "happened": "What happened to your bicycle?", "whole": "I ate the whole apple.", "measure": "Use a ruler to measure the paper.", "remember": "Do you remember my name?", "early": "We have to wake up early tomorrow.", "neighbor": "Our neighbor has a friendly dog.", "reached": "She reached the top of the climbing wall.", "vocal": "Singers have to protect their vocal cords.", "listen": "Please listen carefully to the instructions.", "piece": "Can I have a piece of pie?", "heaven": "The stars look beautiful in the heaven.", "oxen": "The pioneers used oxen to pull their wagons.", "knew": "I knew the right answer.", "careful": "Be careful crossing the icy street.", "questions": "Does anyone have any questions?", "complete": "Please complete your assignment.",
+        "loose": "I have a loose tooth.", "several": "I read several books this summer.", "all right": "Everything is going to be all right.", "himself": "He built the robot all by himself.", "toward": "Walk toward the front of the room.", "fragile": "Be careful with that fragile glass vase.", "mobile": "My parents bought a new mobile phone.", "evil": "The evil villain was defeated by the hero.", "depend": "I depend on my alarm clock to wake up.", "natural": "A waterfall is a beautiful natural wonder.", "border": "We crossed the border into Canada.", "desert": "Cactus plants grow in the dry desert.", "certain": "Are you certain that is correct?", "fountain": "I took a drink from the water fountain.", "bargain": "That jacket was a great bargain.", "orphan": "The orphan animal was rescued.",
+        "lose": "Don't lose your car keys.", "morning": "I eat breakfast in the morning.", "passed": "The parade passed right by our house.", "vowel": "The letter A is a vowel.", "true": "Is that story true or false?", "hundred": "There are one hundred pennies in a dollar.", "thousand": "The stadium holds over ten thousand people.", "again": "Let's ride the roller coaster again.", "pattern": "The tiger has a striped pattern.", "address": "What is your home address?", "fatal": "The poison can be fatal to small bugs.", "oval": "An egg has an oval shape.", "royal": "The royal family lives in the castle.", "chapel": "They got married in a small chapel.", "climate": "Penguins live in a cold climate.", "eight": "A spider has eight legs.", "inverse": "Subtraction is the inverse of addition.", "population": "The city has a large population.", "county": "We live in Davis county.",
+        "table": "Set the plates on the table.", "north": "Geese fly north in the spring.", "slowly": "The turtle walks very slowly.", "money": "Save your money in a piggy bank.", "farther": "I threw the ball farther than my brother.", "pulled": "He pulled the heavy wagon up the hill.", "draw": "I like to draw with crayons.", "voice": "Please use your indoor voice.", "seen": "Have you seen my missing shoe?", "better": "I hope you feel better soon.", "notice": "Did you notice the new painting?", "ground": "The apple fell to the ground.", "dessert": "We had chocolate cake for dessert.", "ankle": "I twisted my ankle playing soccer.", "knuckle": "He scraped his knuckle on the brick wall.", "scissors": "Use scissors to cut the paper.", "trample": "Please don't trample the flowers.", "explain": "Can you explain how this works?",
+        
+        // Weeks 9-16
+        "cold": "Wear a warm coat when it is cold outside.", "cried": "The baby cried when she dropped her toy.", "ninth": "My sister is in the ninth grade.", "south": "Birds fly south for the winter.", "surprise": "We planned a birthday surprise party.", "rim": "The basketball bounced off the rim.", "pure": "Mountain streams have pure, clean water.", "care": "Take good care of your pets.", "town": "We rode our bikes into town.", "unit": "An inch is a unit of measurement.", "figure": "Can you figure out this riddle?", "field": "The soccer team ran onto the field.", "travel": "We love to travel during summer break.", "upon": "Once upon a time, there was a brave knight.", "can't": "I can't wait until Saturday.", "sphere": "A basketball is shaped like a sphere.", "square": "A checkerboard has many squares.", "circle": "Draw a round circle on your paper.",
+        "would": "Would you like some water?", "teacher": "Our teacher read a story to the class.", "richer": "The soil in the garden is richer now.", "catcher": "The baseball catcher wore a protective mask.", "wednesday": "We have library class every Wednesday.", "lightning": "Flash of lightning lit up the dark sky.", "happier": "The puppy looked happier after eating.", "easier": "This math worksheet is easier than yesterday's.", "heavier": "A bowling ball is heavier than a tennis ball.", "noisy": "The cafeteria was very noisy at lunch.", "perhaps": "Perhaps we can go to the park later.", "forty": "My dad is turning forty this year.", "center": "Put the bowl in the center of the table.", "middle": "She sat in the middle row.", "ready": "Get ready to leave for school.", "dance": "They love to dance to upbeat music.", "subject": "Science is my favorite school subject.", "return": "Please return your library books on time.", "region": "We live in a mountainous region.", "direction": "Which direction leads to the exit?",
+        "done": "I am finally done with my homework.", "english": "We practice grammar in English class.", "road": "Follow this winding road to the cabin.", "half": "Would you like half of my sandwich?", "finally": "The movie finally started at seven o'clock.", "fifth": "My brother is in fifth grade.", "instead": "Let's play outside instead of watching TV.", "aunt": "My aunt is coming to visit us this weekend.", "expect": "What time do you expect them to arrive?", "wait": "Please wait your turn in line.", "usher": "The usher showed us to our theater seats.", "washer": "Put the muddy clothes in the washer.", "crusher": "The machine acts as a rock crusher.", "believe": "I believe you can do anything you try.", "balanced": "She balanced the book on her head.", "compete": "Our team will compete in the tournament.", "favorite": "Pizza is my favorite dinner.", "balloon": "The red balloon floated up to the ceiling.", "possible": "Anything is possible if you work hard.",
+        "correct": "You got every single answer correct.", "quickly": "The rabbit hopped quickly into the bushes.", "person": "She is a very kind person.", "became": "The tadpole eventually became a frog.", "shown": "We were shown how to solve the puzzle.", "minutes": " recess lasts for fifteen minutes.", "strong": "You need to be strong to lift that box.", "verb": "An action word is called a verb.", "stairs": "Walk carefully down the stairs.", "peace": "The dove is a symbol of peace.", "mixture": "Pour the cake mixture into the pan.", "moisture": "Plants need moisture from the soil to grow.", "herbivore": "A cow is an herbivore that only eats plants.", "carnivore": "A lion is a fierce carnivore.", "omnivore": "A bear is an omnivore that eats berries and fish.", "receive": "Did you receive my birthday invitation?", "simple": "This is a simple instructions guide.", "picked": "We picked fresh apples from the orchard.", "paint": "Let's paint the fence bright white.", "cause": "Heavy rain can cause flooding.",
+        "front": "Please line up at the front of the room.", "feel": "How do you feel after running that race?", "fact": "It is a scientific fact that the Earth orbits the sun.", "inches": "There are twelve inches in one foot.", "street": "Look both ways before crossing the street.", "decided": "We decided to have tacos for dinner.", "contain": "Does this box contain old board games?", "course": "Of course you can join our game!", "surface": "The surface of the frozen lake was smooth.", "produce": "Farms produce fresh fruits and vegetables.", "pioneer": "The pioneer family traveled west in a covered wagon.", "migrate": "Monarch butterflies migrate thousands of miles.", "pressure": "Check the air pressure in the bike tires.", "sincerely": "He signed the letter sincerely yours.", "treasure": "The pirates buried the gold treasure.", "exercise": "Daily exercise keeps your heart healthy.", "blue": "The sky was a clear, bright blue.", "train": "We heard the whistle of the passing train.", "window": "Open the window to let in fresh air.", "heart": "Your heart pumps blood throughout your body.",
+        "building": "That skyscraper is the tallest building in the city.", "ocean": "Whales live in the deep ocean.", "class": "Our whole class went on a field trip.", "note": "Write a thank you note to your grandma.", "nothing": "There was nothing left in the cookie jar.", "doesn't": "My little sister doesn't like broccoli.", "carefully": "Carry the glass bowl very carefully.", "scientist": "The scientist looked through a microscope.", "inside": "Come inside before it starts raining.", "wheels": "A bicycle has two wheels.", "false": "Decide if the statement is true or false.", "determine": "Use clues to determine the mystery.", "pleasure": "It is a pleasure to meet you.", "distance": "What is the distance between our houses?", "difference": "Find the difference between ten and four.", "sum": "The sum of five and three is
